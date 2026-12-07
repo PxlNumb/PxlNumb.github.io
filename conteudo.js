@@ -27,27 +27,27 @@ const CONTEUDO = {
     cargo: "Editor de vídeo",
     bio: "Eu gosto de editar video de gameplay mas eu tambem edito uns video diferenciado.",
     foto: "", // ex: "imagens/eu.jpg" (coloque a foto na pasta imagens). Deixe vazio para usar a inicial do nome.
-    email: "voce@email.com",
+    email: "",
+    discord: "matchsticxx",
   },
 
   // Links da categoria Contato (YouTube, Instagram, LinkedIn...). Adicione ou remova à vontade.
   links: [
-    { nome: "YouTube", url: "https://youtube.com/@seu-canal" },
-    { nome: "Instagram", url: "https://instagram.com/seu-usuario" },
+   
   ],
 
   // Cada item vira uma entrada na categoria Sobre.
   // Pode ser só o texto, ou { titulo: "Título", texto: "Texto" } para escolher o título.
-  sobre: [
-    "Escreva aqui sobre a sua história, o que você faz e o que busca.",
-    { titulo: "Como eu trabalho", texto: "Conte sobre o seu processo, prazos e tipos de projeto que você aceita." },
-  ],
+sobre: [
+  "Edito vídeo desde 2022. Nesse tempo trabalhei com gameplay, documentário e vídeos chill, e cada estilo me ensinou algo diferente sobre ritmo e atmosfera.",
+  { titulo: "O que eu edito", texto: "Gameplay com ritmo e cortes dinâmicos, documentários que contam uma história com calma e vídeos chill com visual e trilha que combinam." },
+  { titulo: "Meu estilo", texto: "Gosto de edição limpa, que deixa o vídeo fluir sem chamar atenção para o corte. Cuido do ritmo, da trilha e da cor para o vídeo ter clima do começo ao fim." },
+],
 
   // Cada item vira uma entrada na categoria Habilidades.
   // Pode ser só o nome, ou { nome: "Nome", descricao: "Detalhe que aparece ao selecionar" }.
   habilidades: [
     "Premiere Pro",
-    { nome: "After Effects", descricao: "Motion graphics, títulos animados e efeitos." },
     "DaVinci Resolve",
     "Correção de cor",
     "Edição de áudio",
@@ -55,21 +55,21 @@ const CONTEUDO = {
 
   projetos: [
     {
-      titulo: "Projeto 1",
-      descricao: "Explique em uma ou duas frases o que é o vídeo e o que você fez nele.",
-      tags: ["Edição", "Motion"],
+      titulo: "DESMASCARANDO INEX (A verdade sobre o caso Matbit",
+      descricao: "Editor principal",
+      tags: ["Edição", "Motion", "Audio"],
       // Cole o link do vídeo (YouTube ou Vimeo). Aparece uma prévia com botão de play ao lado do item.
       // O link abaixo é só um exemplo: troque pelo seu. Deixe "" se não tiver vídeo.
-      video: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+      video: "https://www.youtube.com/watch?v=eCs32TJLbeM&t=3224s",
       link: "", // outro link, por exemplo página do cliente (deixe "" se não tiver)
       codigo: "", // não precisa para vídeo (deixe "")
       imagem: "", // opcional: capa própria, ex: "imagens/projeto1.jpg". Sem isso usa a miniatura do YouTube.
     },
     {
-      titulo: "Projeto 2",
-      descricao: "Outro vídeo seu. Copie e cole este bloco para adicionar mais.",
-      tags: ["Cor", "Áudio"],
-      video: "",
+      titulo: "Dieta do Subsolo (Diário Solitário)#157",
+      descricao: "Editor Principal",
+      tags: ["Vlog", "Áudio", "Chill"],
+      video: "https://youtu.be/upiYj3clrt8?si=CFn0nXanFiAT00Cq",
       link: "",
       codigo: "",
       imagem: "",
@@ -77,12 +77,12 @@ const CONTEUDO = {
   ],
 
   // Opcional: deixe [] se não quiser essa categoria
-  experiencia: [
-    {
-      cargo: "Seu cargo",
-      empresa: "Empresa, canal ou cliente",
-      periodo: "2024 – atual",
-      descricao: "O que você fez ou aprendeu lá.",
-    },
-  ],
+experiencia: [
+  {
+    cargo: "Editor de vídeo independente",
+    empresa: "Freelance e projetos próprios",
+    periodo: "2022 – atual",
+    descricao: "Edição de gameplay, documentário e vídeos chill.",
+  },
+],
 };
