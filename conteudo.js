@@ -11,8 +11,8 @@
 const CONTEUDO = {
   // Aparece na aba do navegador e no Google
   site: {
-    titulo: "Seu Nome | Editor de Vídeo",
-    descricao: "Portfólio de edição de vídeo de Seu Nome: projetos, habilidades e contato.",
+    titulo: "Kitto | Editor de Vídeo",
+    descricao: "Portfólio de edição de vídeo do Kitto: projetos, habilidades e contato.",
   },
 
   // Papel de parede em vídeo. Deixe video: "" para usar as ondas desenhadas pelo site.
@@ -23,9 +23,9 @@ const CONTEUDO = {
   },
 
   perfil: {
-    nome: "Seu Nome",
-    cargo: "Editor(a) de vídeo",
-    bio: "Uma frase curta sobre você e o tipo de vídeo que você mais gosta de editar.",
+    nome: "Kitto",
+    cargo: "Editor de vídeo",
+    bio: "Eu gosto de editar video de gameplay mas eu tambem edito uns video diferenciado.",
     foto: "", // ex: "imagens/eu.jpg" (coloque a foto na pasta imagens). Deixe vazio para usar a inicial do nome.
     email: "voce@email.com",
   },
