@@ -1,0 +1,328 @@
+// Monta o menu estilo XMB a partir do conteudo.js. Você não precisa editar este arquivo.
+// Navegação: toque/arraste, setas do teclado, roda do mouse, clique nos ícones e itens.
+
+(function () {
+  const c = CONTEUDO;
+  const palco = document.getElementById("palco");
+
+  const ICONES = {
+    perfil: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-4 4-6 7.5-6s6.6 2 7.5 6"/>',
+    sobre: '<circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1" fill="currentColor" stroke="none"/>',
+    habilidades: '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>',
+    projetos: '<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.4"/><path d="M12 3.4a8.6 8.6 0 0 1 6.5 3" opacity=".6"/>',
+    experiencia: '<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 13h17"/>',
+    contato: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>',
+  };
+
+  function el(tag, classe, texto) {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texto !== undefined) e.textContent = texto;
+    return e;
+  }
+  function host(u) {
+    try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; }
+  }
+
+  // Reconhece links do YouTube e do Vimeo e devolve miniatura + endereço do player
+  function lerVideo(u) {
+    if (!u) return null;
+    try {
+      const x = new URL(u);
+      const h = x.hostname.replace(/^www\.|^m\./, "");
+      let id = null, vertical = false;
+      if (h === "youtu.be") id = x.pathname.slice(1).split("/")[0];
+      else if (h === "youtube.com" || h === "music.youtube.com") {
+        if (x.pathname === "/watch") id = x.searchParams.get("v");
+        else {
+          const m = x.pathname.match(/^\/(shorts|embed|live)\/([\w-]+)/);
+          if (m) { id = m[2]; vertical = m[1] === "shorts"; }
+        }
+      }
+      if (id && /^[\w-]{6,20}$/.test(id)) {
+        return {
+          thumb: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg",
+          embed: "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&playsinline=1",
+          vertical,
+        };
+      }
+      if (h === "vimeo.com") {
+        const m = x.pathname.match(/\/(\d+)/);
+        if (m) return { thumb: null, embed: "https://player.vimeo.com/video/" + m[1] + "?autoplay=1", vertical: false };
+      }
+    } catch (e) { /* link inválido: cai no botão "Assistir" */ }
+    return null;
+  }
+
+  // Para o vídeo quando o item deixa de estar selecionado
+  function pararVideo(li) {
+    const b = li._video;
+    if (b && b.classList.contains("ativo")) {
+      b.classList.remove("ativo");
+      const f = b.querySelector("iframe");
+      if (f) f.remove();
+    }
+  }
+
+  // ---------- dados das categorias ----------
+  const cats = [];
+  function addCat(nome, icone, itens) {
+    if (itens.length) cats.push({ nome, icone, itens });
+  }
+
+  addCat("Perfil", "perfil", [
+    { titulo: c.perfil.nome, sub: [c.perfil.cargo, c.perfil.bio].filter(Boolean), img: c.perfil.foto },
+    { titulo: "E-mail", sub: [c.perfil.email], acoes: [{ txt: "Enviar e-mail", url: "mailto:" + c.perfil.email }] },
+  ]);
+
+  addCat("Sobre", "sobre", (c.sobre || []).map((s, i) =>
+    typeof s === "string"
+      ? { titulo: i === 0 ? "Sobre mim" : "Mais sobre mim", sub: [s] }
+      : { titulo: s.titulo, sub: [s.texto] }
+  ));
+
+  addCat("Habilidades", "habilidades", (c.habilidades || []).map((h) =>
+    typeof h === "string" ? { titulo: h, sub: [] } : { titulo: h.nome, sub: h.descricao ? [h.descricao] : [] }
+  ));
+
+  addCat("Projetos", "projetos", (c.projetos || []).map((p) => {
+    const acoes = [];
+    const video = lerVideo(p.video);
+    if (p.video) acoes.push({ txt: video ? "Abrir vídeo" : "Assistir", url: p.video });
+    if (p.link) acoes.push({ txt: "Ver projeto", url: p.link });
+    if (p.codigo) acoes.push({ txt: "Código", url: p.codigo });
+    return {
+      titulo: p.titulo,
+      sub: [p.descricao, (p.tags || []).join(" · ")].filter(Boolean),
+      img: p.imagem || (video && video.thumb) || "",
+      video,
+      acoes,
+    };
+  }));
+
+  addCat("Experiência", "experiencia", (c.experiencia || []).map((x) => ({
+    titulo: x.cargo,
+    sub: [[x.empresa, x.periodo].filter(Boolean).join(" · "), x.descricao].filter(Boolean),
+  })));
+
+  addCat("Contato", "contato", [
+    { titulo: "E-mail", sub: [c.perfil.email], acoes: [{ txt: "Enviar e-mail", url: "mailto:" + c.perfil.email }] },
+  ].concat((c.links || []).map((l) => ({
+    titulo: l.nome, sub: [host(l.url)], acoes: [{ txt: "Abrir", url: l.url }],
+  }))));
+
+  // ---------- DOM ----------
+  cats.forEach((cat, i) => {
+    const sec = el("section", "cat");
+    const btn = el("button", "cat-icone");
+    btn.type = "button";
+    btn.setAttribute("aria-label", cat.nome);
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONES[cat.icone] + "</svg>";
+    const nome = el("span", "cat-nome", cat.nome);
+    const ul = el("ul", "itens");
+
+    cat.lis = cat.itens.map((it, j) => {
+      const li = el("li", "item");
+      const tb = el("div", "tilebox");
+      const tile = el("div", "tile");
+      const inicial = (it.titulo || "?").trim().charAt(0).toUpperCase();
+      if (it.img) {
+        const im = el("img");
+        im.alt = ""; im.loading = "lazy";
+        im.onerror = () => { im.remove(); tile.textContent = inicial; };
+        im.src = it.img;
+        tile.appendChild(im);
+      } else {
+        tile.textContent = inicial;
+      }
+      tb.appendChild(tile);
+
+      const tx = el("div", "texto");
+      tx.appendChild(el("span", "titulo", it.titulo));
+      const det = el("div", "detalhe");
+      (it.sub || []).forEach((s) => det.appendChild(el("p", "sub", s)));
+      if (it.video) {
+        const v = it.video;
+        const b = el("button", "video" + (v.vertical ? " vertical" : ""));
+        b.type = "button";
+        b.setAttribute("aria-label", "Reproduzir vídeo: " + it.titulo);
+        if (v.thumb) b.style.backgroundImage = 'url("' + v.thumb + '")';
+        b.appendChild(el("span", "play"));
+        b.addEventListener("click", () => {
+          if (b.classList.contains("ativo")) return;
+          const f = document.createElement("iframe");
+          f.src = v.embed;
+          f.title = it.titulo;
+          f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+          f.allowFullscreen = true;
+          b.classList.add("ativo");
+          b.appendChild(f);
+        });
+        li._video = b;
+        det.appendChild(b);
+      }
+      if (it.acoes && it.acoes.length) {
+        const ac = el("div", "acoes");
+        it.acoes.forEach((a) => {
+          const externo = !a.url.startsWith("mailto:");
+          const k = el("a", "chip", a.txt + (externo ? " ↗" : ""));
+          k.href = a.url;
+          if (externo) { k.target = "_blank"; k.rel = "noopener noreferrer"; }
+          ac.appendChild(k);
+        });
+        det.appendChild(ac);
+      }
+      tx.appendChild(det);
+      li.append(tb, tx);
+      li.dataset.i = i;
+      li.dataset.j = j;
+      ul.appendChild(li);
+      return li;
+    });
+
+    sec.append(btn, nome, ul);
+    palco.appendChild(sec);
+    cat.sec = sec;
+    cat.btn = btn;
+    btn.dataset.i = i;
+  });
+
+  // ---------- estado e layout ----------
+  const temVideo = (c.projetos || []).some((p) => lerVideo(p.video));
+  let sel = 0;
+  const idx = cats.map(() => 0);
+
+  function layout() {
+    const w = palco.clientWidth, h = palco.clientHeight, m = w < 640;
+    const H = m ? 60 : 68;
+    const ic = m ? 54 : 68;
+    const ancora = m ? Math.max(62, w * 0.19) : Math.max(120, Math.min(w * 0.2, 300));
+    const gap = m ? 76 : Math.max(100, Math.min(w * 0.095, 150));
+    const folga = m ? 26 : 40;
+    const barraY = Math.max(m ? 86 : 100, Math.min(h * 0.24, 200));
+    const topoItens = m ? 132 : 150;
+    // Em tela grande a prévia do vídeo fica ao lado do texto; no celular, embaixo dele
+    const disp = w - (ancora + 50) - 16;
+    const lateral = w >= 900 && temVideo;
+    const vw = lateral ? Math.min(400, Math.max(260, disp * 0.42)) : 0;
+    const larg = Math.max(120, lateral ? disp - vw - 28 : Math.min(560, disp));
+
+    palco.style.setProperty("--H", H + "px");
+    palco.style.setProperty("--ic", ic + "px");
+    palco.style.setProperty("--larg", larg + "px");
+    palco.style.setProperty("--vw", vw + "px");
+
+    cats.forEach((cat, i) => {
+      const d = i - sel;
+      const x = ancora + d * gap + (d > 0 ? folga : 0);
+      cat.sec.style.transform = "translate(" + x + "px," + barraY + "px)";
+      cat.sec.style.opacity = i === sel ? 1 : Math.abs(d) > 4 ? 0 : 0.62;
+      cat.sec.classList.toggle("sel", i === sel);
+      cat.btn.setAttribute("aria-current", i === sel ? "true" : "false");
+
+      const k = idx[i];
+      cat.lis.forEach((li, j) => {
+        li.classList.toggle("sel", j === k);
+        if (j !== k || i !== sel) pararVideo(li);
+      });
+      const ext = Math.max(0, cat.lis[k].offsetHeight - H) + 8;
+      cat.lis.forEach((li, j) => {
+        const dj = j - k;
+        li.style.transform = "translateY(" + (topoItens + dj * H + (dj > 0 ? ext : 0)) + "px)";
+        li.style.opacity = dj === 0 ? 1 : dj > 0 ? 0.8 : dj === -1 ? 0.3 : 0;
+        li.style.pointerEvents = i === sel && dj >= -1 ? "auto" : "none";
+      });
+    });
+  }
+
+  function irCat(n) {
+    const novo = Math.max(0, Math.min(cats.length - 1, n));
+    if (novo === sel) return;
+    sel = novo;
+    layout();
+  }
+  function irItem(n) {
+    const total = cats[sel].lis.length;
+    const novo = Math.max(0, Math.min(total - 1, n));
+    if (novo === idx[sel]) return;
+    idx[sel] = novo;
+    layout();
+  }
+  function abrir() {
+    const chip = cats[sel].lis[idx[sel]].querySelector(".chip");
+    if (chip) chip.click();
+  }
+
+  // ---------- interações ----------
+  palco.addEventListener("click", (e) => {
+    if (moveu) { e.preventDefault(); e.stopPropagation(); return; }
+    if (e.target.closest("a, .video")) return; // chips e vídeo funcionam normalmente
+    const btn = e.target.closest(".cat-icone");
+    if (btn) { irCat(Number(btn.dataset.i)); return; }
+    const li = e.target.closest(".item");
+    if (!li) return;
+    const i = Number(li.dataset.i), j = Number(li.dataset.j);
+    if (i !== sel) { irCat(i); return; }
+    if (j !== idx[sel]) { irItem(j); return; }
+    abrir();
+  }, true);
+
+  document.addEventListener("keydown", (e) => {
+    const tecla = e.key;
+    if (tecla === "ArrowRight") irCat(sel + 1);
+    else if (tecla === "ArrowLeft") irCat(sel - 1);
+    else if (tecla === "ArrowDown") irItem(idx[sel] + 1);
+    else if (tecla === "ArrowUp") irItem(idx[sel] - 1);
+    else if (tecla === "Enter" && !e.target.closest("button, a")) abrir();
+    else return;
+    e.preventDefault();
+  });
+
+  let ultimaRoda = 0;
+  palco.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const agora = performance.now();
+    if (agora - ultimaRoda < 140) return;
+    ultimaRoda = agora;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) irCat(sel + (e.deltaX > 0 ? 1 : -1));
+    else irItem(idx[sel] + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: false });
+
+  // Arrastar: horizontal troca de categoria, vertical troca de item
+  let sx = 0, sy = 0, ativo = false, moveu = false;
+  palco.addEventListener("pointerdown", (e) => { sx = e.clientX; sy = e.clientY; ativo = true; moveu = false; });
+  palco.addEventListener("pointermove", (e) => {
+    if (!ativo) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy)) {
+      moveu = true; ativo = false;
+      irCat(sel + (dx < 0 ? 1 : -1));
+    } else if (Math.abs(dy) > 38 && Math.abs(dy) > Math.abs(dx)) {
+      moveu = true; sx = e.clientX; sy = e.clientY;
+      irItem(idx[sel] + (dy < 0 ? 1 : -1));
+    }
+  });
+  const fim = () => { ativo = false; };
+  palco.addEventListener("pointerup", fim);
+  palco.addEventListener("pointercancel", fim);
+
+  // ---------- relógio ----------
+  const relogio = document.getElementById("relogio");
+  function hora() {
+    const d = new Date();
+    relogio.textContent =
+      d.toLocaleDateString("pt-BR", { day: "numeric", month: "numeric" }) + "  " +
+      d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  }
+  hora();
+  setInterval(hora, 15000);
+
+  // ---------- título e início ----------
+  document.title = c.site.titulo;
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta) meta.setAttribute("content", c.site.descricao);
+
+  layout();
+  window.addEventListener("resize", layout);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+})();
