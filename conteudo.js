@@ -74,7 +74,15 @@ sobre: [
       codigo: "",
       imagem: "",
     },
-  ],
+   {
+    titulo: "A MAIOR PARTIDA DE UNO (resumida em 6,7 minutos)",
+    descricao: "Editor Principal",
+    tags: ["Gameplay", "humor"],
+    video: "https://youtu.be/Hy-FTyoDRLk?si=p-l_hjo8pqhoNYR3",
+    link: "",
+    codigo: "",
+    imagem: "",
+  },
 
   // Opcional: deixe [] se não quiser essa categoria
 experiencia: [
