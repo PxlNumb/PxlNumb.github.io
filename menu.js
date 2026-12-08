@@ -9,10 +9,17 @@
     perfil: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-4 4-6 7.5-6s6.6 2 7.5 6"/>',
     sobre: '<circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1" fill="currentColor" stroke="none"/>',
     habilidades: '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>',
-    projetos: '<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.4"/><path d="M12 3.4a8.6 8.6 0 0 1 6.5 3" opacity=".6"/>',
-    experiencia: '<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 13h17"/>',
-    contato: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>',
+    projetos: '<rect x="3" y="6.5" width="12.5" height="11" rx="2"/><path d="m15.5 10.5 5-3v9l-5-3"/>',
+    servicos: '<path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.6 6.6a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.4"/>',
+    pedidos: '<rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5v-1h6v1M8.6 11.2l1.5 1.5 3-3M8.6 17h6.8"/>',
+    trofeus: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5v1.5A3 3 0 0 0 8 10.5M16 6h3.5v1.5a3 3 0 0 1-3.5 3M12 13v4M10 17h4v3h-4zM8.5 20h7"/>',
+    experiencia: '<path d="M3.5 11h17v8a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19z"/><path d="m3.7 7.6 15.9-3.4.7 3.2L4.4 10.8z"/><path d="m8.3 6.6 1.9 3.4M13.4 5.6l1.9 3.4"/>',
+    contato: '<path d="M4 5.5h16v10H10l-4.5 3.5v-3.5H4z"/><path d="M8 9.5h8M8 12.5h5"/>',
   };
+
+  // Cores dos troféus (como no PS3)
+  const NIVEIS = { bronze: "#d6905a", prata: "#cfd6e0", ouro: "#f3c964", platina: "#bfe8ff" };
+  const SVG_TROFEU = '<svg class="tsvg" viewBox="0 0 24 24" aria-hidden="true">' + ICONES.trofeus + "</svg>";
 
   function el(tag, classe, texto) {
     const e = document.createElement(tag);
@@ -23,6 +30,67 @@
   function host(u) {
     try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; }
   }
+
+  // Copia um texto para a área de transferência e avisa no próprio botão
+  function copiar(texto, btn, rotulo) {
+    const ok = () => { btn.textContent = "Copiado ✓"; setTimeout(() => { btn.textContent = rotulo; }, 1800); };
+    const falhou = () => { btn.textContent = "Copie: " + texto; };
+    const alternativa = () => {
+      try {
+        const t = document.createElement("textarea");
+        t.value = texto;
+        t.setAttribute("readonly", "");
+        t.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+        document.body.appendChild(t);
+        t.select();
+        t.setSelectionRange(0, texto.length);
+        const feito = document.execCommand("copy");
+        t.remove();
+        feito ? ok() : falhou();
+      } catch (e) { falhou(); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(ok, alternativa);
+    else alternativa();
+  }
+
+  // ---------- sons do menu (gerados pelo navegador, sem arquivos) ----------
+  const somLigado = c.som !== false;
+  let audioCtx = null, liberado = false, mudo = false;
+  try { mudo = localStorage.getItem("som-mudo") === "1"; } catch (e) { /* sem armazenamento: segue sem lembrar */ }
+
+  function contextoAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+  function tic(tipo) {
+    if (!somLigado || mudo || !liberado) return;
+    const a = contextoAudio();
+    if (!a) return;
+    const t = a.currentTime;
+    const o = a.createOscillator(), g = a.createGain();
+    const f = tipo === "cat" ? 640 : 940;
+    o.type = "sine";
+    o.frequency.setValueAtTime(f, t);
+    o.frequency.exponentialRampToValueAtTime(f * 0.72, t + 0.08);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.07, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+    o.connect(g); g.connect(a.destination);
+    o.start(t); o.stop(t + 0.13);
+  }
+  // Navegadores só liberam som depois do primeiro toque ou tecla
+  function liberar() {
+    if (liberado) return;
+    liberado = true;
+    contextoAudio();
+  }
+  window.addEventListener("pointerdown", liberar, { capture: true, once: true });
+  window.addEventListener("keydown", liberar, { capture: true, once: true });
 
   // Reconhece links do YouTube e do Vimeo e devolve miniatura + endereço do player
   function lerVideo(u) {
@@ -76,12 +144,23 @@
     contatos.push({ titulo: "E-mail", sub: [c.perfil.email], acoes: [{ txt: "Enviar e-mail", url: "mailto:" + c.perfil.email }] });
   }
   if (c.perfil.discord) {
-    contatos.push({ titulo: "Discord", sub: [c.perfil.discord, "Me chame por lá"] });
+    contatos.push({
+      titulo: "Discord",
+      sub: [c.perfil.discord, "Me chame por lá"],
+      acoes: [{ txt: "Copiar usuário", copiar: c.perfil.discord }],
+    });
   }
 
-  addCat("Perfil", "perfil", [
+  // Disponibilidade: "aberto", "ocupado" ou "" (não mostrar)
+  const perfilItens = [
     { titulo: c.perfil.nome, sub: [c.perfil.cargo, c.perfil.bio].filter(Boolean), img: c.perfil.foto },
-  ]);
+  ];
+  if (c.disponibilidade === "aberto") {
+    perfilItens.push({ titulo: "Aberto a novos projetos", sub: ["Disponibilidade", "Pode me chamar para um orçamento."], tile: "●", cor: "#8dffa8" });
+  } else if (c.disponibilidade === "ocupado") {
+    perfilItens.push({ titulo: "Agenda cheia", sub: ["Disponibilidade", "No momento não estou aceitando novos projetos."], tile: "●", cor: "#ff9a9a" });
+  }
+  addCat("Perfil", "perfil", perfilItens);
 
   addCat("Sobre", "sobre", (c.sobre || []).map((s, i) =>
     typeof s === "string"
@@ -107,6 +186,28 @@
       acoes,
     };
   }));
+
+  // Serviços e preços (tabela por tempo de vídeo)
+  const sv = c.servicos || {};
+  const servicosItens = [];
+  if (sv.intro) servicosItens.push({ titulo: "O que eu edito", sub: [sv.intro, sv.nota].filter(Boolean), tile: "✎" });
+  (sv.precos || []).forEach((p) => {
+    servicosItens.push({ titulo: p.tempo + "  ·  " + p.preco, sub: p.detalhe ? [p.detalhe] : [], tile: "R$" });
+  });
+  addCat("Serviços", "servicos", servicosItens);
+
+  // Como funciona o pedido
+  addCat("Pedidos", "pedidos", (c.pedido || []).map((s, i) => ({
+    titulo: s.titulo, sub: [s.texto].filter(Boolean), tile: String(i + 1),
+  })));
+
+  // Troféus (bronze, prata, ouro, platina)
+  addCat("Troféus", "trofeus", (c.trofeus || []).map((t) => ({
+    titulo: t.titulo,
+    sub: [t.descricao, t.nivel ? "Troféu de " + t.nivel : ""].filter(Boolean),
+    tileSvg: SVG_TROFEU,
+    cor: NIVEIS[t.nivel] || NIVEIS.bronze,
+  })));
 
   addCat("Experiência", "experiencia", (c.experiencia || []).map((x) => ({
     titulo: x.cargo,
@@ -138,9 +239,12 @@
         im.onerror = () => { im.remove(); tile.textContent = inicial; };
         im.src = it.img;
         tile.appendChild(im);
+      } else if (it.tileSvg) {
+        tile.innerHTML = it.tileSvg; // só usado com ícones definidos neste arquivo
       } else {
-        tile.textContent = inicial;
+        tile.textContent = it.tile || inicial;
       }
+      if (it.cor) tile.style.color = it.cor;
       tb.appendChild(tile);
 
       const tx = el("div", "texto");
@@ -170,6 +274,13 @@
       if (it.acoes && it.acoes.length) {
         const ac = el("div", "acoes");
         it.acoes.forEach((a) => {
+          if (a.copiar) {
+            const bt = el("button", "chip", a.txt);
+            bt.type = "button";
+            bt.addEventListener("click", () => copiar(a.copiar, bt, a.txt));
+            ac.appendChild(bt);
+            return;
+          }
           const externo = !a.url.startsWith("mailto:");
           const k = el("a", "chip", a.txt + (externo ? " ↗" : ""));
           k.href = a.url;
@@ -245,6 +356,7 @@
     const novo = Math.max(0, Math.min(cats.length - 1, n));
     if (novo === sel) return;
     sel = novo;
+    tic("cat");
     layout();
   }
   function irItem(n) {
@@ -252,6 +364,7 @@
     const novo = Math.max(0, Math.min(total - 1, n));
     if (novo === idx[sel]) return;
     idx[sel] = novo;
+    tic("item");
     layout();
   }
   function abrir() {
@@ -262,7 +375,7 @@
   // ---------- interações ----------
   palco.addEventListener("click", (e) => {
     if (moveu) { e.preventDefault(); e.stopPropagation(); return; }
-    if (e.target.closest("a, .video")) return; // chips e vídeo funcionam normalmente
+    if (e.target.closest("a, .video, .chip")) return; // botões e vídeo funcionam normalmente
     const btn = e.target.closest(".cat-icone");
     if (btn) { irCat(Number(btn.dataset.i)); return; }
     const li = e.target.closest(".item");
@@ -311,6 +424,30 @@
   const fim = () => { ativo = false; };
   palco.addEventListener("pointerup", fim);
   palco.addEventListener("pointercancel", fim);
+
+  // ---------- botão de som ----------
+  const botaoSom = document.getElementById("som");
+  if (botaoSom) {
+    if (!somLigado) {
+      botaoSom.remove();
+    } else {
+      const ICONE_SOM = '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>';
+      const ICONE_MUDO = '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="m15.5 9.5 5 5M20.5 9.5l-5 5"/>';
+      const atualizarSom = () => {
+        botaoSom.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (mudo ? ICONE_MUDO : ICONE_SOM) + "</svg>";
+        botaoSom.setAttribute("aria-pressed", mudo ? "true" : "false");
+        botaoSom.setAttribute("aria-label", mudo ? "Ligar sons do menu" : "Silenciar sons do menu");
+      };
+      atualizarSom();
+      botaoSom.addEventListener("click", () => {
+        liberar();
+        mudo = !mudo;
+        try { localStorage.setItem("som-mudo", mudo ? "1" : "0"); } catch (e) { /* ignora */ }
+        atualizarSom();
+        tic("item");
+      });
+    }
+  }
 
   // ---------- relógio ----------
   const relogio = document.getElementById("relogio");
