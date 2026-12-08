@@ -119,21 +119,8 @@ body::before {
 
 button.chip { font-family: inherit; cursor: pointer; }
 
-/* Ícone de troféu dentro do quadrado do item */
-.tsvg { width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 5px currentColor); }
+/* O brilho do texto do quadrado usa a cor do item (ex.: bolinha de disponibilidade) */
 .tile { text-shadow: 0 0 10px currentColor; }
-
-/* Botão de som */
-.som {
-  position: absolute; z-index: 3; width: 40px; height: 40px; padding: 0; border-radius: 50%;
-  right: max(18px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
-  display: grid; place-items: center; cursor: pointer; color: #fff;
-  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.5);
-  box-shadow: 0 0 12px rgba(190, 205, 255, 0.35);
-  transition: box-shadow 0.25s, border-color 0.25s; -webkit-tap-highlight-color: transparent;
-}
-.som svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.som:hover, .som:focus-visible { border-color: #fff; outline: none; box-shadow: 0 0 20px rgba(220, 232, 255, 0.85); }
 
 /* ---------- Prévia de vídeo ---------- */
 .video {
