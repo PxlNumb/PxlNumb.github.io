@@ -72,6 +72,46 @@ const CONTEUDO = {
     },
   ],
 
+  // Sons do menu (um "tic" ao navegar, só depois do primeiro toque). true = ligado, false = desligado.
+  // O visitante também pode silenciar pelo botão no canto da tela.
+  som: true,
+
+  // Disponibilidade, aparece no Perfil. Use "aberto", "ocupado" ou "" (para não mostrar).
+  disponibilidade: "aberto",
+
+  // Serviços e preços. A tabela é por tempo de vídeo.
+  servicos: {
+    intro: "Edição de gameplay, documentário e vídeos chill.",
+    nota: "Valores por tempo de vídeo.",
+    precos: [
+      { tempo: "até 10 min", preco: "R$ 20" },
+      { tempo: "10-20 min", preco: "R$ 30" },
+      { tempo: "20-30 min", preco: "R$ 45" },
+      { tempo: "30-45 min", preco: "R$ 60" },
+      { tempo: "45-60 min", preco: "R$ 80" },
+      { tempo: "60-75 min", preco: "R$ 100" },
+      { tempo: "75-90 min", preco: "R$ 120" },
+    ],
+  },
+
+  // Como funciona o pedido. Troque os "A combinar" pelas suas regras (prazo, revisões, entrega, pagamento).
+  pedido: [
+    { titulo: "Como pedir", texto: "Me chame no Discord e conte o que você precisa." },
+    { titulo: "Prazo", texto: "A combinar, conforme o tamanho do vídeo." },
+    { titulo: "Revisões", texto: "A combinar." },
+    { titulo: "Entrega", texto: "A combinar." },
+    { titulo: "Pagamento", texto: "A combinar." },
+  ],
+
+  // Troféus: marcos da sua jornada. nivel: "bronze", "prata", "ouro" ou "platina".
+  // Só coloque o que for verdade. Exemplo para adicionar depois:
+  // { titulo: "Primeiro vídeo com 100 mil views", descricao: "Detalhe aqui.", nivel: "ouro" },
+  trofeus: [
+    { titulo: "Começou a editar", descricao: "Edita vídeos desde 2022.", nivel: "bronze" },
+    { titulo: "Três estilos", descricao: "Já editou gameplay, documentário e vídeo chill.", nivel: "prata" },
+    { titulo: "Portfólio no ar", descricao: "Publicou o próprio portfólio.", nivel: "bronze" },
+  ],
+
   experiencia: [
     {
       cargo: "Editor de vídeo independente",
