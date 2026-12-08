@@ -1,11 +1,7 @@
 // ============================================================
-//  ✏️  ESTE É O ÚNICO ARQUIVO QUE VOCÊ PRECISA EDITAR
+//  ESTE É O ÚNICO ARQUIVO QUE VOCÊ PRECISA EDITAR
 //  Troque os textos entre aspas. Para adicionar um projeto,
 //  copie um bloco { ... } da lista e cole logo abaixo, com vírgula.
-//
-//  No menu, cada seção vira uma categoria na barra de cima
-//  (Perfil, Sobre, Habilidades, Projetos, Experiência, Contato).
-//  Uma categoria sem itens (lista vazia []) some do menu.
 // ============================================================
 
 const CONTEUDO = {
@@ -53,3 +49,35 @@ const CONTEUDO = {
       tags: ["Edição", "Motion", "Áudio"],
       video: "https://www.youtube.com/watch?v=eCs32TJLbeM&t=3224s",
       link: "",
+      codigo: "",
+      imagem: "",
+    },
+    {
+      titulo: "Dieta do Subsolo (Diário Solitário) #157",
+      descricao: "Editor principal",
+      tags: ["Vlog", "Áudio", "Chill"],
+      video: "https://youtu.be/upiYj3clrt8?si=CFn0nXanFiAT00Cq",
+      link: "",
+      codigo: "",
+      imagem: "",
+    },
+    {
+      titulo: "A MAIOR PARTIDA DE UNO (resumida em 6,7 minutos)",
+      descricao: "Editor principal",
+      tags: ["Gameplay", "Humor"],
+      video: "https://youtu.be/Hy-FTyoDRLk?si=p-l_hjo8pqhoNYR3",
+      link: "",
+      codigo: "",
+      imagem: "",
+    },
+  ],
+
+  experiencia: [
+    {
+      cargo: "Editor de vídeo independente",
+      empresa: "Freelance e projetos próprios",
+      periodo: "2022 – atual",
+      descricao: "Edição de gameplay, documentário e vídeos chill.",
+    },
+  ],
+};
