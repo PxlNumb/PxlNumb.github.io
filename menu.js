@@ -81,7 +81,7 @@
 
   addCat("Perfil", "perfil", [
     { titulo: c.perfil.nome, sub: [c.perfil.cargo, c.perfil.bio].filter(Boolean), img: c.perfil.foto },
-  ].concat(contatos));
+  ]);
 
   addCat("Sobre", "sobre", (c.sobre || []).map((s, i) =>
     typeof s === "string"
