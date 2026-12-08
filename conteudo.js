@@ -72,10 +72,6 @@ const CONTEUDO = {
     },
   ],
 
-  // Sons do menu (um "tic" ao navegar, só depois do primeiro toque). true = ligado, false = desligado.
-  // O visitante também pode silenciar pelo botão no canto da tela.
-  som: true,
-
   // Disponibilidade, aparece no Perfil. Use "aberto", "ocupado" ou "" (para não mostrar).
   disponibilidade: "aberto",
 
@@ -101,15 +97,6 @@ const CONTEUDO = {
     { titulo: "Revisões", texto: "A combinar." },
     { titulo: "Entrega", texto: "A combinar." },
     { titulo: "Pagamento", texto: "A combinar." },
-  ],
-
-  // Troféus: marcos da sua jornada. nivel: "bronze", "prata", "ouro" ou "platina".
-  // Só coloque o que for verdade. Exemplo para adicionar depois:
-  // { titulo: "Primeiro vídeo com 100 mil views", descricao: "Detalhe aqui.", nivel: "ouro" },
-  trofeus: [
-    { titulo: "Começou a editar", descricao: "Edita vídeos desde 2022.", nivel: "bronze" },
-    { titulo: "Três estilos", descricao: "Já editou gameplay, documentário e vídeo chill.", nivel: "prata" },
-    { titulo: "Portfólio no ar", descricao: "Publicou o próprio portfólio.", nivel: "bronze" },
   ],
 
   experiencia: [
