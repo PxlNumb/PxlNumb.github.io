@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meu Portfólio</title>
+  <style>
+    /* Cores, tamanhos e velocidade: mude aqui */
+    :root {
+      --fundo: #000000;
+      --cor-link: #444444;          /* cinza escuro */
+      --cor-link-hover: #6f9bff;    /* azul royal claro */
+      --cor-titulo: #ffd21f;        /* amarelo */
+      --cor-contorno: #000000;
+      --tamanho-fonte: 32px;
+      --duracao: 0.6s;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow: hidden;
+      background: var(--fundo);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    /* Todos os menus ocupam o mesmo lugar. Os escondidos esperam à direita */
+    .menu {
+      position: fixed;
+      top: 50%;
+      right: 8%;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 18px;
+
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(80px, -50%);
+      transition: opacity var(--duracao) ease,
+                  transform var(--duracao) ease,
+                  visibility var(--duracao);
+    }
+
+    /* Menu que está na tela */
+    .menu.ativo {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(0, -50%);
+    }
+
+    /* Menu anterior: desliza para a esquerda e some */
+    .menu.esquerda {
+      transform: translate(-200px, -50%);
+    }
+
+    .menu a {
+      font-size: var(--tamanho-fonte);
+      text-decoration: none;
+      color: var(--cor-link);
+      cursor: pointer;
+
+      -webkit-text-stroke: 2px var(--cor-contorno);
+      paint-order: stroke fill;
+
+      transition: color 0.2s;
+    }
+
+    .menu a:hover,
+    .menu a:focus-visible {
+      color: var(--cor-link-hover);
+    }
+
+    /* Página "Sobre mim" */
+    .sobre {
+      width: min(480px, 84%);
+      max-height: 100vh;
+      overflow-y: auto;
+      padding: 8px 4px;
+      text-align: right;
+    }
+
+    /* Título: o mesmo no menu principal e no "Sobre mim" */
+    .menu h1 {
+      font-size: calc(var(--tamanho-fonte) * 1.3);   /* um pouco maior que os links */
+      font-weight: normal;
+      color: var(--cor-titulo);
+      -webkit-text-stroke: 2px var(--cor-contorno);
+      paint-order: stroke fill;
+    }
+
+    .sobre p {
+      font-size: calc(var(--tamanho-fonte) * 0.65);  /* menor que os links */
+      line-height: 1.5;
+      color: var(--cor-link-hover);
+    }
+
+    .status-comissao {
+      color: var(--cor-link-hover);
+      font-size: calc(var(--tamanho-fonte) * 0.42);
+      text-align: right;
+      list-style: none;
+    }
+
+    .menu .voltar {
+      margin-top: 20px;
+    }
+
+    .menu .voltar a {
+      font-size: calc(var(--tamanho-fonte) * 0.7);
+    }
+
+    /* Contato: títulos cinza que ficam azuis com o mouse em cima */
+    .contato {
+      max-width: 92%;
+      text-align: right;
+    }
+
+    .contato h2 {
+      font-size: var(--tamanho-fonte);
+      font-weight: normal;
+      color: var(--cor-link);
+      -webkit-text-stroke: 2px var(--cor-contorno);
+      paint-order: stroke fill;
+      transition: color 0.2s;
+    }
+
+    .contato p {
+      transition: color 0.2s;
+    }
+
+    /* Mouse no bloco: título e texto ficam azuis juntos */
+    .contato > div:not(.voltar):hover h2,
+    .contato > div:not(.voltar):hover p {
+      color: var(--cor-link-hover);
+    }
+
+    .contato p {
+      font-size: calc(var(--tamanho-fonte) * 0.65);
+      line-height: 1.5;
+      color: var(--cor-link);
+      overflow-wrap: anywhere;
+    }
+
+    /* No "Sobre mim" o título é azul (no menu principal continua amarelo) */
+    .menu.sobre h1 { color: var(--cor-link-hover); }
+
+    /* ===== Tela de Projetos ===== */
+    .tela {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(to bottom, #b8b8b8, #333333);   /* cinza claro -> escuro */
+      visibility: hidden;
+    }
+
+    .tela.aberta { visibility: visible; }
+
+    /* Faixas pretas de cima e de baixo */
+    .faixa {
+      position: relative;
+      z-index: 2;
+      flex: none;
+      height: 70px;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 5%;
+      font-size: 26px;
+    }
+
+    .faixa.baixo { justify-content: center; }
+
+    .faixa .nome { color: #cccccc; }
+
+    .faixa h2 {
+      font-size: 26px;
+      font-weight: normal;
+      color: var(--cor-titulo);
+    }
+
+    .faixa a {
+      color: #aaaaaa;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .faixa a:hover,
+    .faixa a:focus-visible { color: var(--cor-link-hover); }
+
+    /* Área do meio, com rolagem */
+    .meio {
+      position: relative;
+      z-index: 1;                 /* na frente da bolinha */
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      overflow-y: auto;
+    }
+
+    .grade {
+      --colunas: 4;               /* máximo de vídeos por linha */
+      --espaco: 28px;
+      width: min(1100px, 100%);
+      margin: auto;               /* centraliza quando há poucos vídeos */
+      padding: 48px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--espaco);
+    }
+
+    .cartao {
+      width: calc((100% - (var(--colunas) - 1) * var(--espaco)) / var(--colunas));
+    }
+
+    .capa {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #111111;
+      border: 2px solid #000000;
+      color: #ffffff;
+      font: 14px Arial, sans-serif;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .capa img,
+    .capa iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      object-fit: cover;
+    }
+
+    .cartao h3 {
+      margin-top: 10px;
+      font-size: 16px;
+      font-weight: normal;
+      text-align: center;
+      color: #ffffff;
+      text-shadow: 0 0 3px #000000, 0 0 3px #000000, 0 1px 2px #000000;
+      overflow-wrap: anywhere;
+    }
+
+    .aviso { color: #ffffff; }
+
+    @media (max-width: 800px) {
+      .grade { --colunas: 2; --espaco: 16px; }
+      .faixa { font-size: 20px; }
+      .faixa h2 { font-size: 20px; }
+      .status-comissao { font-size: 13px; }
+    }
+
+    /* Bolinha: fica atrás dos vídeos e segue o mouse */
+    .guia {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      width: 100px;
+      height: 100px;
+      margin: -50px 0 0 -50px;
+      pointer-events: none;
+      transition: transform 0.55s ease;
+    }
+
+    /* Parada no canto, é igual às bolinhas da órbita */
+    .guia canvas {
+      position: absolute;
+      inset: 0;
+      width: 100px;
+      height: 100px;
+      transition: opacity 0.4s;
+    }
+
+    /* Atrás de um vídeo, vira um brilho branco grande */
+    .guia::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(closest-side,
+        #ffffff 0%, #ffffff 18%,
+        rgba(255, 255, 255, 0.75) 40%,
+        rgba(255, 255, 255, 0.35) 70%,
+        rgba(255, 255, 255, 0) 100%);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .guia.brilho::before { opacity: 1; }
+    .guia.brilho canvas { opacity: 0; }
+
+    /* Camada onde a bolinha voa até o canto */
+    .voo {
+      position: fixed;
+      inset: 0;
+      z-index: 21;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* Véu preto usado nas transições */
+    .veu {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: #000000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+
+    .veu.escuro { opacity: 1; pointer-events: auto; }
+
+    /* 7 bolas brilhantes em órbita, no centro da tela */
+    .orbita {
+      position: fixed;
+      top: calc(50% - 180px);
+      left: calc(50% - 180px);
+      width: 360px;
+      height: 360px;
+      z-index: -1;               /* fica atrás dos menus */
+      pointer-events: none;
+    }
+
+    /* Nas páginas com texto elas ficam fracas, para não atrapalhar a leitura */
+    .orbita { transition: opacity 0.6s, left 1.2s ease; }
+    .orbita.fraca { opacity: 0.3 !important; }
+
+    /* Celular e telas estreitas: bolas no centro da tela, atrás das opções */
+    @media (max-width: 900px) {
+      .orbita {
+        top: calc(50% - 150px);
+        left: calc(50% - 150px);   /* centro exato da tela */
+        width: 300px;
+        height: 300px;
+        opacity: 0.55;            /* um pouco fracas para dar para ler */
+      }
+    }
+
+    /* Tabelinha de preços */
+    .precos {
+      list-style: none;
+      border: 2px solid var(--cor-link-hover);
+      font-size: calc(var(--tamanho-fonte) * 0.65);
+      color: var(--cor-link-hover);
+    }
+
+    .precos li {
+      padding: 14px 22px;
+    }
+
+    .precos li + li {
+      border-top: 2px solid var(--cor-link-hover);   /* linha entre os itens */
+    }
+
+    /* ===== Fundo roxo do "Sobre mim", dos "Preços" e do "Contato" ===== */
+    .cena {
+      position: fixed;
+      inset: 0;
+      z-index: -2;                /* atrás das bolinhas e do texto */
+      pointer-events: none;
+      background: radial-gradient(circle at 28% 50%, #554a80, #2c2547 55%, #120f20);
+      opacity: 0;
+      transition: opacity 1.2s ease;
+    }
+
+    .cena.ativa { opacity: 1; }
+
+    /* Cinza mais claro aqui, para o Voltar aparecer no fundo roxo */
+    #menu-sobre .voltar a:not(:hover):not(:focus-visible),
+    #menu-edicao-precos .voltar a:not(:hover):not(:focus-visible) { color: #aaaaaa; }
+
+    #menu-sobre p { text-shadow: 0 0 4px #000000, 0 0 4px #000000; }
+
+    /* No computador, as bolinhas vão para a esquerda, dando espaço ao texto */
+    @media (min-width: 901px) {
+      .orbita.lado { left: calc(28% - 180px); }
+    }
+
+    /* No celular o roxo é um pouco mais escuro */
+    @media (max-width: 900px) {
+      .cena { background: radial-gradient(circle at 50% 50%, #3b335c, #16122a 70%); }
+    }
+
+    /* Parágrafo do "Sobre mim" em branco */
+    #menu-sobre p { color: #ffffff; }
+
+    /* Contato no fundo roxo: cinzas mais claros para dar para ler */
+    #menu-contato h2,
+    #menu-contato p,
+    #menu-contato .voltar a { color: #aaaaaa; }
+
+    #menu-contato > div:not(.voltar):hover h2,
+    #menu-contato > div:not(.voltar):hover p,
+    #menu-contato .voltar a:hover,
+    #menu-contato .voltar a:focus-visible { color: var(--cor-link-hover); }
+  </style>
+</head>
+<body>
+
+  <div class="cena" aria-hidden="true"></div>
+  <canvas class="orbita" aria-hidden="true"></canvas>
+
+  <nav>
+    <!-- Menu principal -->
+    <ul class="menu ativo" id="menu-inicio">
+      <li><h1>Numb</h1></li>
+      <li><a href="#sobre">Sobre mim</a></li>
+      <li><a href="#edicao">Edição</a></li>
+      <li><a href="#contato">Contato</a></li>
+      <li class="status-comissao" id="status-comissao" aria-live="polite"></li>
+    </ul>
+
+    <!-- Submenus: o id "menu-NOME" abre com o link href="#NOME" -->
+    <div class="menu sobre" id="menu-sobre">
+      <h1>Numb</h1>
+      <p id="texto-sobre"></p>
+      <div class="voltar"><a href="#inicio">← Voltar</a></div>
+    </div>
+
+    <ul class="menu" id="menu-edicao" data-pai="menu-inicio">
+      <li><a href="#edicao-projetos">Projetos</a></li>
+      <li><a href="#edicao-precos">Preços</a></li>
+      <li class="voltar"><a href="#inicio">← Voltar</a></li>
+    </ul>
+
+    <div class="menu sobre" id="menu-edicao-precos" data-pai="menu-edicao">
+      <h1>Preços</h1>
+      <ul class="precos" id="lista-precos"></ul>
+      <div class="voltar"><a href="#edicao">← Voltar</a></div>
+    </div>
+    <div class="menu contato" id="menu-contato">
+      <div id="contato-email-bloco">
+        <h2>E-mail</h2>
+        <p id="contato-email"></p>
+      </div>
+      <div id="contato-discord-bloco">
+        <h2>Discord</h2>
+        <p id="contato-discord"></p>
+      </div>
+      <div class="voltar"><a href="#inicio">← Voltar</a></div>
+    </div>
+  </nav>
+
+  <!-- Tela de Projetos: os vídeos vêm do arquivo projetos.js -->
+  <section class="tela" id="tela-projetos" aria-label="Projetos">
+    <div class="guia" id="guia"></div>
+    <header class="faixa">
+      <span class="nome">Numb</span>
+      <h2 id="titulo-projetos">Projetos</h2>
+    </header>
+    <div class="meio" id="meio"><div class="grade" id="grade"></div></div>
+    <footer class="faixa baixo"><a href="#edicao">← Voltar</a></footer>
+  </section>
+
+  <div class="veu" id="veu"></div>
+
+  <script src="projetos.js"></script>
+  <script>
+    const telaProjetos = document.getElementById('tela-projetos');
+    const grade = document.getElementById('grade');
+    const meio = document.getElementById('meio');
+    const guia = document.getElementById('guia');
+    const veu = document.getElementById('veu');
+
+    // Lê as configurações editáveis definidas em projetos.js.
+    function aplicarConfiguracoes() {
+      const config = window.CONFIG_PORTFOLIO || {};
+      const nome = config.nome || 'Numb';
+
+      document.title = `${nome} | Portfólio`;
+      document.querySelectorAll('.menu h1, .faixa .nome').forEach(el => {
+        el.textContent = nome;
+      });
+
+      document.getElementById('texto-sobre').textContent = config.sobreMim || '';
+
+      const abertas = Boolean(config.comissoesAbertas);
+      document.getElementById('status-comissao').textContent =
+        abertas ? 'Comissões abertas' : 'Comissões fechadas';
+
+      const listaPrecos = document.getElementById('lista-precos');
+      listaPrecos.textContent = '';
+      (Array.isArray(config.precos) ? config.precos : []).forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = `${item.servico || ''} - ${item.preco || ''}`;
+        listaPrecos.append(li);
+      });
+
+      const contato = config.contato || {};
+      const email = (contato.email || '').trim();
+      if (email) {
+        document.getElementById('contato-email').textContent = email;
+      } else {
+        document.getElementById('contato-email-bloco').remove();
+      }
+
+      const discord = (contato.discord || '').trim();
+      if (discord) {
+        document.getElementById('contato-discord').textContent = discord;
+      } else {
+        document.getElementById('contato-discord-bloco').remove();
+      }
+    }
+
+    aplicarConfiguracoes();
+
+    // Aceita links youtube.com/watch, youtu.be, shorts e live
+    function idDoVideo(link) {
+      const achado = link.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/);
+      return achado ? achado[1] : null;
+    }
+
+    let cartaoAtual = null;   // vídeo onde a bolinha está
+    let tocando = null;       // função que volta o vídeo aberto para a capa
+
+    // Canto onde a bolinha descansa
+    function canto() {
+      return { x: window.innerWidth - 60, y: 130 };
+    }
+
+    // Leva a bolinha até o vídeo atual, ou até o canto
+    function moverGuia() {
+      let { x, y } = canto();
+      let escala = 1;
+      if (cartaoAtual) {
+        const r = cartaoAtual.getBoundingClientRect();
+        x = r.left + r.width / 2;
+        y = r.top + r.height / 2;
+        escala = r.width * 1.7 / 100;   // maior que o vídeo, para o brilho aparecer
+      }
+      guia.classList.toggle('brilho', Boolean(cartaoAtual));
+      guia.style.transform = `translate(${x}px, ${y}px) scale(${escala})`;
+    }
+
+    meio.addEventListener('scroll', moverGuia);
+    window.addEventListener('resize', moverGuia);
+
+    function colocarCapa(capa, id, titulo) {
+      capa.textContent = '';
+      const img = document.createElement('img');
+      img.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+      img.alt = titulo;
+      capa.append(img);
+    }
+
+    function tocar(capa, id, titulo) {
+      if (tocando) tocando();   // só um vídeo aberto por vez
+      const video = document.createElement('iframe');
+      video.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1';
+      video.title = titulo;
+      video.referrerPolicy = 'strict-origin-when-cross-origin';
+      video.allow = 'autoplay; encrypted-media; picture-in-picture';
+      video.allowFullscreen = true;
+      capa.textContent = '';
+      capa.append(video);
+      tocando = () => colocarCapa(capa, id, titulo);
+    }
+
+    function montarProjetos() {
+      grade.textContent = '';
+      cartaoAtual = null;
+      tocando = null;
+
+      if (typeof PROJETOS === 'undefined') {
+        grade.innerHTML = '<p class="aviso">Não consegui ler o arquivo projetos.js</p>';
+        return;
+      }
+
+      const projetosValidos = PROJETOS.filter(({ link }) =>
+        typeof link === 'string' && idDoVideo(link)
+      );
+
+      document.getElementById('titulo-projetos').textContent =
+        'Projetos / ' + projetosValidos.length;
+
+      if (projetosValidos.length === 0) {
+        const cartao = document.createElement('article');
+        cartao.className = 'cartao';
+
+        const capa = document.createElement('div');
+        capa.className = 'capa';
+        capa.textContent = 'Por enquanto não tem';
+        capa.style.cursor = 'default';
+
+        const nome = document.createElement('h3');
+        nome.textContent = 'Em breve';
+
+        cartao.append(capa, nome);
+        grade.append(cartao);
+        return;
+      }
+
+      projetosValidos.forEach(({ titulo, link }) => {
+        const id = idDoVideo(link);
+        const cartao = document.createElement('article');
+        cartao.className = 'cartao';
+
+        // Aberto direto do computador o YouTube bloqueia o player, então abre o link
+        const local = location.protocol === 'file:';
+        const capa = document.createElement(local ? 'a' : 'div');
+        capa.className = 'capa';
+
+        colocarCapa(capa, id, titulo);
+        if (local) {
+          capa.href = link;
+          capa.target = '_blank';
+          capa.rel = 'noopener';
+        } else {
+          capa.tabIndex = 0;
+          capa.setAttribute('role', 'button');
+          const abrir = () => {
+            if (!capa.querySelector('iframe')) tocar(capa, id, titulo);
+          };
+          capa.addEventListener('click', abrir);
+          capa.addEventListener('keydown', e => {
+            if (e.key === 'Enter') abrir();
+          });
+        }
+
+        const nome = document.createElement('h3');
+        nome.textContent = titulo;
+
+        const escolher = () => {
+          cartaoAtual = capa;
+          moverGuia();
+        };
+        cartao.addEventListener('mouseenter', escolher);
+        cartao.addEventListener('focusin', escolher);
+
+        cartao.append(capa, nome);
+        grade.append(cartao);
+      });
+    }
+
+    // ===== Transições =====
+    let aberta = false;
+    let esperas = [];
+    let voador = null;
+
+    const depois = (ms, fn) => esperas.push(setTimeout(fn, ms));
+
+    function cancelar() {
+      esperas.forEach(clearTimeout);
+      esperas = [];
+      if (voador) voador.remover();
+      voador = null;
+    }
+
+    function mostrarTela() {
+      montarProjetos();
+      meio.scrollTop = 0;
+      window.orbita.desenharParada(guia);
+      guia.style.transition = 'none';
+      moverGuia();
+      guia.offsetWidth;               // aplica a posição antes de reativar a animação
+      guia.style.transition = '';
+      telaProjetos.classList.add('aberta');
+    }
+
+    function abrirProjetos(animado) {
+      if (aberta) return;
+      aberta = true;
+      cancelar();
+
+      if (!animado) {
+        window.orbita.soltar();
+        return mostrarTela();
+      }
+
+      voador = window.orbita.soltar(canto());              // sai da órbita até o canto
+
+      depois(800, () => veu.classList.add('escuro'));      // fade para preto
+      depois(2100, () => {
+        mostrarTela();
+        voador.remover();
+        voador = null;
+        veu.classList.remove('escuro');                    // fade para a nova tela
+      });
+    }
+
+    function fecharProjetos() {
+      if (!aberta) return;
+      aberta = false;
+      cancelar();
+      veu.classList.add('escuro');
+      depois(600, () => {
+        telaProjetos.classList.remove('aberta');
+        grade.textContent = '';          // para o vídeo
+        window.orbita.voltar();
+        veu.classList.remove('escuro');
+      });
+    }
+
+    const menus = document.querySelectorAll('.menu');
+    const principal = document.getElementById('menu-inicio');
+
+    // Mostra o menu indicado no endereço (assim o "voltar" do navegador também funciona)
+    function mostrarMenu(evento) {
+      let nome = location.hash.slice(1);
+
+      // "Projetos" é uma tela própria; por trás dela fica o menu Edição
+      if (nome === 'edicao-projetos') {
+        abrirProjetos(Boolean(evento));
+        nome = 'edicao';
+      } else {
+        fecharProjetos();
+      }
+      const destino = document.getElementById('menu-' + nome) || principal;
+
+      menus.forEach(menu => menu.classList.toggle('ativo', menu === destino));
+      const roxo = ['menu-sobre', 'menu-edicao-precos', 'menu-contato'].includes(destino.id);
+      const bolinhas = document.querySelector('.orbita');
+      bolinhas.classList.toggle('fraca', destino !== principal && !roxo);
+      bolinhas.classList.toggle('lado', roxo);
+      document.querySelector('.cena').classList.toggle('ativa', roxo);
+
+      // Os menus "pais" do atual (e o principal) esperam à esquerda
+      const anteriores = new Set();
+      if (destino !== principal) anteriores.add(principal);
+      for (let m = destino; m.dataset.pai; ) {
+        m = document.getElementById(m.dataset.pai);
+        anteriores.add(m);
+      }
+      menus.forEach(menu => menu.classList.toggle('esquerda', anteriores.has(menu)));
+    }
+
+    window.addEventListener('hashchange', mostrarMenu);
+    window.addEventListener('load', () => mostrarMenu());   // espera a órbita existir
+  </script>
+
+  <script>
+    // Órbitas no estilo do menu do PS2
+    (() => {
+      const tela = document.querySelector('.orbita');
+      const ctx = tela.getContext('2d');
+      const escala = window.devicePixelRatio || 1;
+      tela.width = tela.height = 360 * escala;
+      ctx.scale(escala, escala);
+
+      const VELOCIDADE = 1;   // aumente para girar mais rápido
+      const RAIO = 120;
+      const TAMANHO = 10;     // tamanho das bolinhas
+      const TRILHA = 30;      // comprimento da trilha de brilho
+
+      // Gira um ponto 3D no eixo X e depois no eixo Y
+      function girar([x, y, z], ax, ay) {
+        const y1 = y * Math.cos(ax) - z * Math.sin(ax);
+        const z1 = y * Math.sin(ax) + z * Math.cos(ax);
+        return [x * Math.cos(ay) + z1 * Math.sin(ay), y1, z1 * Math.cos(ay) - x * Math.sin(ay)];
+      }
+
+      function posicao(i, t) {
+        const fatia = i * Math.PI * 2 / 7;
+
+        // Formação 1: círculo que tomba no espaço
+        const a = fatia + t * 1.4;
+        const anel = girar([Math.cos(a), Math.sin(a), 0],
+                           Math.sin(t * 0.45) * 1.2, t * 0.6);
+
+        // Formação 2: cada bola na sua própria órbita, cruzando as outras
+        const b = fatia + t * 2.2;
+        const solta = girar([Math.cos(b), Math.sin(b), 0],
+                            i * Math.PI / 7 + t * 0.3, fatia + t * 0.5);
+
+        // Alterna suavemente entre as duas
+        const m = Math.min(1, Math.max(0, 0.5 - Math.cos(t * 0.5) * 0.9));
+        const mix = m * m * (3 - 2 * m);
+        return anel.map((v, k) => v + (solta[k] - v) * mix);
+      }
+
+      const ALCANCE = 4.6; // até onde o brilho se espalha
+
+      function bola(ctx, x, y, r, forca) {
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r * ALCANCE);
+        g.addColorStop(0, 'rgba(255,255,255,' + forca + ')');
+        g.addColorStop(0.16, 'rgba(225,245,255,' + forca * 0.6 + ')');
+        g.addColorStop(0.26, 'rgba(150,215,255,' + forca * 0.3 + ')');
+        g.addColorStop(0.55, 'rgba(120,200,255,' + forca * 0.12 + ')');
+        g.addColorStop(1, 'rgba(120,200,255,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r * ALCANCE, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Miolo branco: é a bolinha em si
+        ctx.fillStyle = 'rgba(255,255,255,0.95)';
+        ctx.beginPath();
+        ctx.arc(x, y, r * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      let antes = null;
+      let t = 0;
+      let fora = false;   // true quando uma bolinha está fora da órbita
+
+      function desenhar(agora) {
+        const dt = antes === null ? 0 : Math.min((agora - antes) / 1000, 0.05);
+        antes = agora;
+
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.clearRect(0, 0, 360, 360);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineCap = 'round';
+
+        for (let i = fora ? 1 : 0; i < 7; i++) {
+          // Trilha: liga as posições por onde a bola acabou de passar
+          let anterior = posicao(i, t);
+          for (let k = 1; k <= TRILHA; k++) {
+            const atual = posicao(i, t - k * 0.022);
+            const resto = 1 - k / (TRILHA + 1);   // 1 perto da bola, 0 na ponta
+            ctx.beginPath();
+            ctx.moveTo(180 + anterior[0] * RAIO, 180 + anterior[1] * RAIO);
+            ctx.lineTo(180 + atual[0] * RAIO, 180 + atual[1] * RAIO);
+            ctx.strokeStyle = 'rgba(140,210,255,' + 0.45 * resto + ')';
+            ctx.lineWidth = 0.5 + 4 * resto;
+            ctx.stroke();
+            anterior = atual;
+          }
+
+          const [x, y, z] = posicao(i, t);
+          const fundo = 1 + z * 0.3;   // mais perto = maior
+          bola(ctx, 180 + x * RAIO, 180 + y * RAIO, TAMANHO * fundo, 1);
+        }
+        t += dt * VELOCIDADE;
+        requestAnimationFrame(desenhar);
+      }
+
+      requestAnimationFrame(desenhar);
+
+      // Usado pela tela de Projetos para "pegar emprestada" uma bolinha
+      // Tamanho das bolinhas na tela em relação ao desenho (muda no celular)
+      const proporcao = () => tela.getBoundingClientRect().width / 360;
+
+      // 0 a 1, com começo e fim bem suaves
+      const suave = v => v * v * v * (v * (v * 6 - 15) + 10);
+
+      const DURACAO_VOO = 2;   // segundos que a bolinha leva até o canto
+
+      function voar(destino) {
+        const camada = document.createElement('canvas');
+        camada.className = 'voo';
+        camada.width = window.innerWidth * escala;
+        camada.height = window.innerHeight * escala;
+        const c = camada.getContext('2d');
+        c.scale(escala, escala);
+        document.body.append(camada);
+
+        const r = tela.getBoundingClientRect();
+        const k = proporcao();
+        const t0 = t;
+        const forcaInicial = Number(getComputedStyle(tela).opacity);
+        const comeco = performance.now();
+        let quadro;
+
+        // Onde a bolinha está "seg" segundos depois de sair:
+        // começa seguindo a órbita e vai puxando para o canto aos poucos
+        function caminho(seg) {
+          const [x, y, z] = posicao(0, t0 + seg * VELOCIDADE);
+          const m = suave(Math.min(1, Math.max(0, seg / DURACAO_VOO)));
+          const ox = r.left + (180 + x * RAIO) * k;
+          const oy = r.top + (180 + y * RAIO) * k;
+          return {
+            x: ox + (destino.x - ox) * m,
+            y: oy + (destino.y - oy) * m,
+            fundo: 1 + z * 0.3 * (1 - m),
+            m,
+          };
+        }
+
+        function passo(agora) {
+          const seg = Math.max(0, (agora - comeco) / 1000);
+          const atual = caminho(seg);
+          c.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          c.globalCompositeOperation = 'lighter';
+          c.lineCap = 'round';
+          camada.style.opacity = forcaInicial + (1 - forcaInicial) * atual.m;
+
+          let anterior = atual;
+          for (let n = 1; n <= TRILHA; n++) {
+            const p = caminho(seg - n * 0.022);
+            const resto = 1 - n / (TRILHA + 1);
+            c.beginPath();
+            c.moveTo(anterior.x, anterior.y);
+            c.lineTo(p.x, p.y);
+            c.strokeStyle = 'rgba(140,210,255,' + 0.45 * resto + ')';
+            c.lineWidth = (0.5 + 4 * resto) * k;
+            c.stroke();
+            anterior = p;
+          }
+          bola(c, atual.x, atual.y, TAMANHO * atual.fundo * k, 1);
+          quadro = requestAnimationFrame(passo);
+        }
+        passo(comeco);
+
+        return {
+          remover() {
+            cancelAnimationFrame(quadro);
+            camada.remove();
+          },
+        };
+      }
+
+      window.orbita = {
+        soltar(destino) {
+          fora = true;
+          return destino ? voar(destino) : null;
+        },
+        voltar() { fora = false; },
+        // Desenha a bolinha parada dentro da "guia" da tela de Projetos
+        desenharParada(el) {
+          let alvo = el.querySelector('canvas');
+          if (!alvo) alvo = el.appendChild(document.createElement('canvas'));
+          alvo.width = alvo.height = 100 * escala;
+          const c = alvo.getContext('2d');
+          c.scale(escala, escala);
+          bola(c, 50, 50, TAMANHO * proporcao(), 1);
+        },
+      };
+    })();
+  </script>
+
+  <audio id="musica-fundo" src="musica legal.mp3" loop preload="auto"></audio>
+  <script>
+    // Música de fundo: volume equivalente a aproximadamente -15 dB.
+    (() => {
+      const musica = document.getElementById('musica-fundo');
+      musica.volume = Math.pow(10, -15 / 20); // aproximadamente 0,178
+
+      // Tenta iniciar automaticamente. Se o navegador bloquear,
+      // começa assim que o visitante interagir com a página.
+      const iniciarMusica = () => {
+        musica.play().then(() => {
+          document.removeEventListener('pointerdown', iniciarMusica);
+          document.removeEventListener('keydown', iniciarMusica);
+          document.removeEventListener('touchstart', iniciarMusica);
+        }).catch(() => {});
+      };
+
+      iniciarMusica();
+      document.addEventListener('pointerdown', iniciarMusica);
+      document.addEventListener('keydown', iniciarMusica);
+      document.addEventListener('touchstart', iniciarMusica);
+    })();
+  </script>
+
+  <script>
+    // Som ao passar o mouse por uma opção
+    (() => {
+      const som = new Audio('som.wav');
+      som.preload = 'auto';
+      som.volume = 0.6;      // de 0 (mudo) a 1 (máximo)
+
+      // Tudo que conta como "opção"
+      const OPCOES = '.menu a, .contato > div:not(.voltar), .faixa a, .cartao';
+
+      const clique = new Audio('clique.wav');   // som ao selecionar
+      clique.preload = 'auto';
+      clique.volume = 0.6;
+
+      // Toca uma cópia, para o som poder se repetir rápido
+      function tocarSom(original) {
+        const copia = original.cloneNode();
+        copia.volume = original.volume;
+        copia.play().catch(() => {});   // o navegador só libera depois do 1º clique
+      }
+
+      document.addEventListener('mouseover', e => {
+        const opcao = e.target.closest(OPCOES);
+        // Ignora o movimento dentro da mesma opção
+        if (!opcao || opcao.contains(e.relatedTarget)) return;
+        tocarSom(som);
+      });
+
+      // Clique, toque ou Enter em uma opção
+      document.addEventListener('click', e => {
+        if (e.target.closest(OPCOES)) tocarSom(clique);
+      });
+    })();
+  </script>
+
+</body>
+</html>
