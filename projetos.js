@@ -10,7 +10,7 @@ window.CONFIG_PORTFOLIO = {
 
   // O e-mail é opcional: deixe "" para não exibir essa opção.
   contato: {
-    email: "",
+    email: "ContatoNumb@proton.me",
     discord: "matchsticxx"
   },
 
